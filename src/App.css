@@ -1,0 +1,79 @@
+@import url('https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,100..900;1,100..900&display=swap');
+@import 'tailwindcss';
+
+:root {
+    
+}
+
+#root {
+    @apply w-full min-h-screen flex flex-col items-center bg-neutral-900 overflow-y-hidden
+}
+
+body {
+    margin: 0;
+    padding: 0;
+    font-family: "Roboto", sans-serif;
+    font-optical-sizing: auto;
+    font-weight: 200;
+    font-style: normal;
+}
+
+form {
+    @apply w-full
+}
+
+input {
+    @apply pl-4 py-2 rounded-s-full text-neutral-50 w-full
+}
+
+input:focus {
+    @apply border-none outline-none
+}
+
+.input_wrapp {
+    @apply my-4
+}
+
+.input_container {
+    @apply flex gap-1 bg-neutral-800 items-center px-1 rounded-full transition duration-500
+}
+
+.input_button {
+    @apply bg-neutral-700 rounded-full text-neutral-300 font-medium cursor-pointer size-8 flex items-center justify-center
+}
+
+.input_warning-message {
+    @apply flex gap-1 items-center mb-4 text-yellow-500
+}
+
+.input_error-message {
+    @apply flex gap-1 items-center mb-4 text-red-500
+}
+
+.mode-switcher_wrap {
+    @apply h-6 bg-neutral-700 rounded-full w-18 outline-3 outline-neutral-700 cursor-pointer
+}
+
+.switcher {
+    @apply size-6 rounded-full bg-neutral-400 transition-all duration-300
+}
+
+.toggle-checkbox {
+    @apply size-0 hidden
+}
+
+.toggle {
+    @apply size-4 absolute rounded-full bg-neutral-900 left-[2px] transition-transform duration-150 top-[2px]
+}
+
+.toggle-switch {
+    @apply w-10 h-5 rounded-full inline-block relative cursor-pointer transition-colors duration-150
+}
+
+.toggle-checkbox:not(:checked) + .toggle {
+  @apply translate-x-0;
+}
+
+.toggle-checkbox:checked + .toggle {
+    @apply translate-x-5
+}
