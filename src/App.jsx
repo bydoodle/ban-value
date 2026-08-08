@@ -672,7 +672,7 @@ export default function CustomizedInputsStyled() {
           <a href="https://steamcommunity.com/id/doodlehateu/" rel='noreferrer noopener' onClick={() => trackEvent("social_click", {platform: "steam"})}>
             <FaSteam className='size-8 transition-colors duration-300 hover:text-neutral-200' />
           </a>
-          <a href="https://github.com/bydoodle" rel='noreferrer noopener' onClick={() => trackEvent("social_click", {platform: "github"})}>
+          <a href="https://github.com/bydoodle/ban-value" rel='noreferrer noopener' onClick={() => trackEvent("social_click", {platform: "github"})}>
             <FaGithub className='size-8 transition-colors duration-300 hover:text-neutral-200' />
           </a>
           <a href="https://buymeacoffee.com/nineteenqq" rel='noreferrer noopener' onClick={() => trackEvent("social_click", {platform: "buymeacoffee"})}>
