@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import i18n from "../src/i18n";
 
-const LanguageSelect = ({ options }) => {
+const LanguageSelect = ({ options, trackEvent }) => {
     const [selectedLng, setSelectedLng] = useState(
         localStorage.getItem("language") || "en"
     );
@@ -11,6 +11,11 @@ const LanguageSelect = ({ options }) => {
         setSelectedLng(lng);
         localStorage.setItem("language", lng);
         i18n.changeLanguage(lng);
+        
+        trackEvent("language_change", {
+            language: lng,
+        });
+
         setIsLngMenuOpen(false);
     };
 

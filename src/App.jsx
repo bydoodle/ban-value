@@ -51,7 +51,11 @@ export default function CustomizedInputsStyled() {
   const isTablet = useMediaQuery('(min-width:641px) and (max-width:1280px)');
 
   const [playTableAnimation, setPlayTableAnimation] = useState('-translate-x-8 opacity-0') 
-  const [playButtonsAnimation, setPlayButtonsAnimation] = useState('-translate-y-8 opacity-0 pointer-events-none') 
+  const [playButtonsAnimation, setPlayButtonsAnimation] = useState('-translate-y-8 opacity-0 pointer-events-none')
+
+  const trackEvent = (eventName, parameters = {}) => {
+    window.gtag?.('event', eventName, parameters);
+  };
 
   useLayoutEffect(() => {
     const input = inputRef.current;
@@ -139,7 +143,7 @@ export default function CustomizedInputsStyled() {
   };
 
   const handleSubmit = async (e) => {
-    e.preventDefault();
+    e.preventDefault();trackEvent("social_click", {platform: "buymeacoffee"})
 
     try {
       const resolvedSteam32 = await resolveSteam32(userInput);
@@ -662,21 +666,21 @@ export default function CustomizedInputsStyled() {
       {dialogMenu()}
       <header className='flex pt-8 justify-between items-center w-1/3 min-w-80'>
         <div className='flex text-neutral-400 gap-2'>
-          <a href="https://www.reddit.com/user/Winter-Still-3072/" rel='noreferrer' rel='noopener'>
+          <a href="https://www.reddit.com/user/Winter-Still-3072/" rel='noreferrer noopener' onClick={() => trackEvent("social_click", {platform: "reddit"})}>
             <FaReddit className='size-8 transition-colors duration-300 hover:text-neutral-200' />
           </a>
-          <a href="https://steamcommunity.com/id/doodlehateu/" rel='noreferrer' rel='noopener'>
+          <a href="https://steamcommunity.com/id/doodlehateu/" rel='noreferrer noopener' onClick={() => trackEvent("social_click", {platform: "steam"})}>
             <FaSteam className='size-8 transition-colors duration-300 hover:text-neutral-200' />
           </a>
-          <a href="https://github.com/bydoodle" rel='noreferrer' rel='noopener'>
+          <a href="https://github.com/bydoodle" rel='noreferrer noopener' onClick={() => trackEvent("social_click", {platform: "github"})}>
             <FaGithub className='size-8 transition-colors duration-300 hover:text-neutral-200' />
           </a>
-          <a href="https://buymeacoffee.com/nineteenqq" rel='noreferrer' rel='noopener'>
+          <a href="https://buymeacoffee.com/nineteenqq" rel='noreferrer noopener' onClick={() => trackEvent("social_click", {platform: "buymeacoffee"})}>
             <SiBuymeacoffee className='size-8 transition-colors duration-300 hover:text-neutral-200' />
           </a>
         </div>
         <div>
-          <LanguageSelect options={languages} />
+          <LanguageSelect options={languages} trackEvent={trackEvent} />
         </div>
       </header>
       <section className={`w-1/3 min-w-80 relative my-4 transition-transform duration-1000 flex flex-col items-center justify-center ${top}`} ref={inputRef}>
@@ -722,7 +726,12 @@ export default function CustomizedInputsStyled() {
               className={`relative font-medium flex justify-between gap-2 items-center pl-2 pr-5 py-2 border-0 2xl:border 2xl:border-r-0 rounded-s-md h-8 transition-transform duration-1000 cursor-pointer mr-5
                 ${playButtonsAnimation}
                 ${!noHeroesInCurrentMode ? 'border-amber-400 text-amber-400' : 'border-neutral-700 text-neutral-700 pointer-events-none'}`}
-              onClick={() => (rankedData || turboData) ? setIsHIWOpen(true) : ''}
+              onClick={() => {
+                if (rankedData || turboData)
+                  setIsHIWOpen(true);
+                  trackEvent("button_click", { button: "how-it-works" })
+                }
+              }
             >
               <span className='hidden 2xl:inline-block'>{t('how-it-works')}</span><CiCircleQuestion className='absolute right-0 size-10 rounded-full translate-x-6' />
             </button>
