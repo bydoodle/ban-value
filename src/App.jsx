@@ -37,10 +37,13 @@ export default function CustomizedInputsStyled() {
   const [top, setTop] = useState('translate-y-80')
   const inputRef = useRef(null);
   const graphRef = useRef(null);
+  const heroStatsRef = useRef(null);
   const [height, setHeight] = useState(0);
   const [graphHeight, setGraphHeight] = useState(0);
   const [graphWidth, setGraphWidth] = useState(0);
+  const [heroStatsWidth, setHeroStatsWidth] = useState(0);
   const [switcherMode, setSwitcherMode] = useState(0);
+  const [switcherModeDelayed, setSwitcherModeDelayed] = useState(0);
   const [warningMessage, setWarningMessage] = useState('')
   const [errorMessage, setErrorMessage] = useState('')
   const [isHIWOpen, setIsHIWOpen] = useState(false)
@@ -57,12 +60,19 @@ export default function CustomizedInputsStyled() {
     window.gtag?.('event', eventName, parameters);
   };
 
+  useEffect(() => {
+    const timeout = setTimeout(() => setSwitcherModeDelayed(switcherMode), 300);
+    return () => clearTimeout(timeout);
+  }, [switcherMode]);
+
   useLayoutEffect(() => {
     const input = inputRef.current;
     const graph = graphRef.current;
+    const heroStats = heroStatsRef.current;
 
     if (!input) return;
     if (!graph) return;
+    if (!heroStats) return;
 
     const inputStyles = getComputedStyle(input)
     setHeight(
@@ -76,14 +86,24 @@ export default function CustomizedInputsStyled() {
       parseFloat(graphStyles.marginTop) +
       parseFloat(graphStyles.marginBottom))
 
-    const observer = new ResizeObserver(entries => {
+    const graphObserver = new ResizeObserver(entries => {
       const entry = entries[0];
       setGraphWidth(entry.contentRect.width);
+      setGraphHeight(entry.contentRect.height);
     });
 
-    observer.observe(graphRef.current);
+    const heroStatsObserver = new ResizeObserver(entries => {
+      const entry = entries[0];
+      setHeroStatsWidth(entry.contentRect.width);
+    });
 
-    return () => observer.disconnect();
+    graphObserver.observe(graphRef.current);
+    heroStatsObserver.observe(heroStatsRef.current);
+
+    return () => {
+      graphObserver.disconnect()
+      heroStatsObserver.disconnect()
+    };
   }, [rankedData, turboData, rankedTurbo])
 
   const STEAM_OFFSET = 76561197960265728n;
@@ -278,10 +298,11 @@ export default function CustomizedInputsStyled() {
     return (
       values
       .map((n) =>
-        <div key={n} className='flex flex-col text-neutral-400 items-center'>
-          <span className={`absolute top-0 ${n % 1 ? 'text-xs mt-2' : 'text-sm mt-1'}`}>{n}</span>
+        <div key={n} className='flex flex-col text-neutral-400 items-center h-full'>
+          <span className={`absolute top-0 bg-neutral-900 h-full z-20 ${n % 1 ? 'text-xs pt-2' : 'text-sm pt-1'}`}>{n}</span>
           <div
-            className="absolute top-8 bottom-0 w-px bg-neutral-800"
+            className="fixed h-full top-8 bottom-0 w-[1px] bg-neutral-200/20"
+            style={{height: `${graphHeight - 32}px`}}
           />
         </div>
       )
@@ -295,9 +316,9 @@ export default function CustomizedInputsStyled() {
     if (noHeroesInCurrentMode) return;
 
     return (
-      <div className='relative flex flex-col gap-1 h-min' ref={graphRef}>
-        <div className='ml-30 h-8 flex justify-between items-end'
-             style={{width: `${Math.round((graphWidth - 157) / Math.ceil(currentTopBanValueHero.banValue) * Math.ceil(currentTopBanValueHero.banValue))}px`}}>
+      <div className='relative flex-col gap-1 transition delay-1000 duration-100 flex h-min' ref={graphRef}>
+        <div className='sticky top-0 bg-neutral-900 z-10 pl-30 h-8 flex justify-between items-end'
+             style={{width: `${Math.round((graphWidth - 157) / Math.ceil(currentTopBanValueHero.banValue) * Math.ceil(currentTopBanValueHero.banValue)) + 120}px`}}>
           {createGraphLabels()}
         </div>
         {data
@@ -324,33 +345,52 @@ export default function CustomizedInputsStyled() {
     let data = !rankedTurbo ? rankedData : turboData
 
     return (data &&
-      <div className='grid grid-cols-3 gap-1 content-start font-bold text-lg 2xl:text-xl text-neutral-200 min-w-80'>
-      {data
-        .map(getBanValue)
-        .filter(hero => hero.banValue > 0)
-        .sort((a, b) => b.banValue - a.banValue)
-        .map((hero, index) => (
-          <div
-            key={hero.name}
-            className={`
-              flex
-              bg-neutral-800
-              rounded-lg xl:rounded-xl 2xl:rounded-2xl
-              overflow-hidden
-              cursor-pointer
-              transition-all
-              ${playTableAnimation}
-              h-8 lg:h-10 xl:h-12 2xl:h-16
-            `}
-            style={{
-              transitionDelay: `${index * 25}ms`,
-            }}
-          >
-            <img src={`https://cdn.cloudflare.steamstatic.com${hero.img}`} alt={hero.name} className='h-8 lg:h-10 xl:h-12 2xl:h-16' />
-            <span className='grow-1 flex justify-center h-full flex items-center' style={{backgroundColor: `rgba(255, ${255 - Math.round(255 / (currentTopBanValueHero.banValue) * hero.banValue)}, 0, 0.6)`}}>{hero.banValue}</span>
+      <>
+        <div className='flex flex-col text-neutral-200 h-min'>
+          <div className='sticky top-0 z-10 flex w-full h-12 justify-end items-center text-center text-xs xl:text-sm font-thin divide-x divide-neutral-700 bg-neutral-900'>
+            <span className='flex items-center justify-center grow-1 h-full'>Hero</span>
+            <span className='flex items-center justify-center w-12 2xl:w-20 h-full'>Ban Value</span>
+            <div className='grid grid-cols-[3fr_5fr_3fr_5fr] grid-rows-1 items-center h-full w-full divide-x divide-neutral-700 text-center' style={{width: `${heroStatsWidth}px`}}>
+              <span className='flex items-center justify-center px-[2px] 2xl:px-2 h-full'>Games with</span>
+              <span className='flex items-center justify-center px-[2px] 2xl:px-2 h-full'>Win Rate with</span>
+              <span className='flex items-center justify-center px-[2px] 2xl:px-2 h-full'>Games against</span>
+              <span className='flex items-center justify-center px-[2px] 2xl:px-2 h-full'>Win Rate against</span>
+            </div>
           </div>
-        ))}
-      </div>
+          <div className='grid grid-cols-1 gap-1 content-start text-sm lg:text-lg 2xl:text-xl min-w-85 font-normal lg:font-semibold xl:font-bold'>
+          {data
+            .map(getBanValue)
+            .filter(hero => hero.banValue > 0)
+            .sort((a, b) => b.banValue - a.banValue)
+            .map((hero, index) => (
+              <div
+                key={hero.name}
+                className={`
+                  flex
+                  bg-neutral-800
+                  rounded-lg xl:rounded-xl 2xl:rounded-2xl
+                  overflow-hidden
+                  transition-all
+                  ${playTableAnimation}
+                  h-8 lg:h-10 xl:h-12 2xl:h-16
+                `}
+                style={{
+                  transitionDelay: `${index * 25}ms`,
+                }}
+              >
+                <img src={`https://cdn.cloudflare.steamstatic.com${hero.img}`} alt={hero.name} className='h-8 lg:h-10 xl:h-12 2xl:h-16' />
+                <span className='flex justify-center h-full w-12 2xl:w-20 flex items-center' style={{backgroundColor: `rgba(255, ${255 - Math.round(255 / (currentTopBanValueHero.banValue) * hero.banValue)}, 0, 0.6)`}}>{hero.banValue}</span>
+                <div className='grid grid-cols-[3fr_5fr_3fr_5fr] grid-rows-1 h-full grow-1 items-center justify-around divide-x divide-neutral-700' ref={heroStatsRef}>
+                  <span className='flex items-center justify-center h-full grow-1 px-1'>{hero.with_games}</span>
+                  <span className='flex items-center justify-center h-full grow-1 px-1'>{(hero.with_win * 100).toFixed(2)}%</span>
+                  <span className='flex items-center justify-center h-full grow-1 px-1'>{hero.against_games}</span>
+                  <span className='flex items-center justify-center h-full grow-1 px-1'>{(hero.against_win * 100).toFixed(2)}%</span>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </>
     )
   }
 
@@ -466,7 +506,7 @@ export default function CustomizedInputsStyled() {
 
       <div className="fixed inset-0 overflow-y-auto">
         <div className="flex min-h-full items-center justify-center p-4 overflow-y-auto">
-          <DialogPanel transition className={`relative w-2/7 min-w-80 h-160 flex flex-col rounded-2xl border border-white/10 bg-neutral-900/95 p-4 lg:p-8 text-neutral-200 shadow-2xl duration-300 ease-out data-closed:transform-[scale(95%)] data-closed:opacity-0`}>
+          <DialogPanel transition className={`relative w-2/7 min-w-85 h-160 flex flex-col rounded-2xl border border-white/10 bg-neutral-900/95 p-4 lg:p-8 text-neutral-200 shadow-2xl duration-300 ease-out data-closed:transform-[scale(95%)] data-closed:opacity-0`}>
           <button 
             className='absolute size-6 bg-red-500/80 right-4 top-4 rounded-full cursor-pointer'
             onClick={() => setIsHIWOpen(false)} />
@@ -664,7 +704,7 @@ export default function CustomizedInputsStyled() {
   return (
     <>
       {dialogMenu()}
-      <header className='flex pt-8 justify-between items-center w-1/3 min-w-80'>
+      <header className='flex py-6 2xl:py-8 justify-between items-center w-1/3 min-w-85'>
         <div className='flex text-neutral-400 gap-2'>
           <a href="https://www.reddit.com/user/Winter-Still-3072/" rel='noreferrer noopener' onClick={() => trackEvent("social_click", {platform: "reddit"})}>
             <FaReddit className='size-8 transition-colors duration-300 hover:text-neutral-200' />
@@ -683,7 +723,7 @@ export default function CustomizedInputsStyled() {
           <LanguageSelect options={languages} trackEvent={trackEvent} />
         </div>
       </header>
-      <section className={`w-1/3 min-w-80 relative my-4 transition-transform duration-1000 flex flex-col items-center justify-center ${top}`} ref={inputRef}>
+      <section className={`w-1/3 min-w-85 relative transition-transform duration-1000 flex flex-col items-center justify-center ${top}`} ref={inputRef}>
         <form onSubmit={handleSubmit}>
           <CustomInput
             type='text'
@@ -695,7 +735,7 @@ export default function CustomizedInputsStyled() {
             warning={warningMessage ? true : false}
           />
         </form>
-          <div className='flex justify-between items-center w-full'>
+          <div className='flex justify-between items-center w-full mb-4'>
             <div
               className={`relative rounded-full gap-[1px] flex outline-2 outline-neutral-800 bg-neutral-800 cursor-pointer overflow-hidden transition-all duration-1000
                 ${playButtonsAnimation}`}
@@ -703,24 +743,24 @@ export default function CustomizedInputsStyled() {
             >
               <div className={`absolute w-7 h-6 bg-neutral-700 transition-all duration-300 
                 ${switcherMode % 3 === 1 ? 'translate-x-[29px]' : switcherMode % 3 === 2 ? 'translate-x-[59px]' : 0}`}></div>
-              <div className={`h-6 w-7 rounded-s-full flex items-center justify-center transition-all duration-300
+              <div className={`h-6 w-7 rounded-s-full flex items-center justify-center transition-colors duration-300
                 ${switcherMode % 3 === 0 ? 'text-neutral-300' : 'text-neutral-600'}`}>
                 <IoMdGrid className='z-1' />
               </div>
-              <div className={`h-6 w-7 flex items-center justify-center transition-all duration-300
+              <div className={`h-6 w-7 flex items-center justify-center transition-colors duration-300
                 ${switcherMode % 3 === 1 ? 'text-neutral-300' : 'text-neutral-600'}`}>
                 <MdOutlineSignalCellularAlt className='-rotate-90 -scale-y-100 z-1' />
               </div>
-              <div className={`h-6 w-7 flex items-center justify-center rounded-e-full transition-all duration-300
+              <div className={`h-6 w-7 flex items-center justify-center rounded-e-full transition-colors duration-300
                 ${switcherMode % 3 === 2 ? 'text-neutral-300' : 'text-neutral-600'}`}>
                 <FaChartPie className='z-1' />
               </div>
             </div>
             {/* <ModeSwitcher value={switcherMode} onClick={() => setSwitcherMode(prev => (prev + 1) % 3)} /> */}
             <div className='responsive lg:absolute lg:-translate-x-1/2 lg:left-1/2 flex gap-2 items-center font-light justify-center'>
-              <span className={`${!rankedTurbo ? 'text-green-400/80' : 'text-neutral-500'} responsive lg:absolute right-full lg:pr-2 cursor-pointer transition-colors duration-150`} onClick={() => setRankedTurbo(false)}>Ranked</span>
+              <span className={`${!rankedTurbo ? 'text-green-400/80' : 'text-neutral-500'} responsive lg:absolute right-full lg:pr-2 cursor-pointer transition-colors duration-300`} onClick={() => setRankedTurbo(false)}>Ranked</span>
               <CustomSwitch checked={rankedTurbo} onChange={(e) => setRankedTurbo(e.target.checked)} />
-              <span className={`${rankedTurbo ? 'text-blue-400/80' : 'text-neutral-500'} responsive lg:absolute left-full lg:pl-2 cursor-pointer transition-colors duration-150`} onClick={() => setRankedTurbo(true)}>Turbo</span>
+              <span className={`${rankedTurbo ? 'text-blue-400/80' : 'text-neutral-500'} responsive lg:absolute left-full lg:pl-2 cursor-pointer transition-colors duration-300`} onClick={() => setRankedTurbo(true)}>Turbo</span>
             </div>
             <button
               className={`relative font-medium flex justify-between gap-2 items-center pl-2 pr-5 py-2 border-0 2xl:border 2xl:border-r-0 rounded-s-md h-8 transition-transform duration-1000 cursor-pointer mr-5
@@ -753,8 +793,8 @@ export default function CustomizedInputsStyled() {
             </div>
           }
       </section>
-      <section className={`relative transition-transform duration-1000 flex h-full w-1/3 min-w-80 overflow-hidden grid grid-cols-1 ${top}`}>
-        <div className='w-screen grid grid-cols-3 transition-transform duration-300 min-w-240 mb-20' style={{transform: `translateX(-${switcherMode * 100 / 3}%)`}}>
+      <section className={`relative transition-transform duration-1000 flex h-full w-1/3 min-w-85 overflow-clip grid grid-cols-1 ${top}`}>
+        <div className='w-screen grid grid-cols-3 transition-transform duration-300 min-w-255 mb-10' style={{transform: `translateX(-${switcherMode * 100 / 3}%)`}}>
           {getTable()}
           {getGraph()}
           {getPie()}
