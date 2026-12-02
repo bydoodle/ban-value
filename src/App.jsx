@@ -21,7 +21,7 @@ import LanguageSelect from './../component/LanguageSelect'
 import './i18n'
 import heroesList from '../data/heroes.json'
 
-const patch = '7.41+'
+const patch = '7.42+'
 
 const languages = [
   'en', 'ua', 'pt', 'es'
@@ -172,10 +172,10 @@ export default function CustomizedInputsStyled() {
 
       const [rankedResponse, turboResponse] = await Promise.all([
         fetch(
-          `https://api.opendota.com/api/players/${resolvedSteam32}/heroes?patch=60&lobby_type=7`
+          `https://api.opendota.com/api/players/${resolvedSteam32}/heroes?patch=61&lobby_type=7`
         ),
         fetch(
-          `https://api.opendota.com/api/players/${resolvedSteam32}/heroes?patch=60&game_mode=23&significant=0`
+          `https://api.opendota.com/api/players/${resolvedSteam32}/heroes?patch=61&game_mode=23&significant=0`
         ),
       ]);
 
